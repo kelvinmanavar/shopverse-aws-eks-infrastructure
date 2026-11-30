@@ -1,8 +1,9 @@
 # Bootstrap
 
 One-time, administrator-run setup that creates the shared Terraform remote-state
-S3 bucket, the GitHub Actions OIDC identity provider, and the two per-environment
-deployment IAM roles (dev, prod).
+S3 bucket, the GitHub Actions OIDC identity provider, the two per-environment
+deployment IAM roles (dev, prod) for this infrastructure repo, and the two
+per-environment deploy roles (dev, prod) for the application repo.
 
 This root module is **not** part of the recurring CI/CD pipeline. It resolves the
 chicken-and-egg problem: the environments' S3 backend needs a bucket that does not
@@ -28,6 +29,21 @@ migrates its own state into that bucket.
 | `state_bucket_name` | choose a globally-unique name, e.g. `shopverse-tfstate-<account-id>` |
 
 Repository: <https://github.com/kelvinmanavar/shopverse-aws-eks-infrastructure>
+
+### Application repo values (`app_deploy_roles.tf`)
+
+The app repo has its own variables; `github_org` and `github_owner_id` are
+reused because both repos belong to the same account. All have defaults, so the
+apply command below does not change.
+
+| Variable | Default |
+| -------- | ------- |
+| `app_github_repo` | `shopverse-application` |
+| `app_github_repository_id` | `1460956961` (`gh api repos/kelvinmanavar/shopverse-application --jq .id`) |
+| `app_dev_environment_name` / `app_prod_environment_name` | `dev` / `prod` (GitHub Environment names) |
+| `app_job_workflow_ref` | `kelvinmanavar/shopverse-application/.github/workflows/deploy-env.yaml@refs/heads/main` (`null` disables the pin) |
+| `app_dev_cluster_name` / `app_prod_cluster_name` | `app-dev-eks` / `app-prod-eks` |
+| `app_dev_ecr_repository_names` / `app_prod_ecr_repository_names` | `app-<env>-shopverse-frontend`, `app-<env>-shopverse-backend` |
 
 ### Immutable subject claims (important)
 
@@ -65,7 +81,12 @@ terraform apply \
 ```
 
 Note the outputs: `state_bucket_name`, `dev_deploy_role_arn`, `prod_deploy_role_arn`,
-`github_oidc_provider_arn`.
+`github_oidc_provider_arn`, and for the app repo `app_dev_deploy_role_arn` and
+`app_prod_deploy_role_arn` (set each as `AWS_ROLE_ARN` on the matching GitHub
+Environment of the app repo).
+
+The app deploy roles must exist before the environments are planned: each
+environment's `modules/eks-deploy-access` looks its role up by name.
 
 ## Migrate bootstrap state into the bucket (optional but recommended)
 
