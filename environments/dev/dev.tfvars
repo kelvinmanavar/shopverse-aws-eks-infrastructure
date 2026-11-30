@@ -16,7 +16,7 @@ enable_flow_logs   = true
 # EKS — smaller nodes, minimal scale for dev.
 eks_cluster_version = "1.35"
 node_instance_types = ["t3.small"]
-node_desired_size   = 1
+node_desired_size   = 2
 node_min_size       = 1
 node_max_size       = 2
 
@@ -35,3 +35,8 @@ ecr_image_tag_mutability       = "MUTABLE"
 ecr_scan_on_push               = true
 ecr_untagged_image_expiry_days = 14
 ecr_max_image_count            = 10
+
+# App repo deploy access. The IAM role is created by bootstrap; this maps it
+# into the cluster (see README "App repo deploys").
+app_deploy_role_name  = "app-dev-github-deploy-role"
+app_kubernetes_groups = ["shopverse-deployers"]

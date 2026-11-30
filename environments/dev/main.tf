@@ -74,3 +74,16 @@ module "ecr" {
   max_image_count            = var.ecr_max_image_count
   node_role_name             = module.eks.node_role_name
 }
+
+module "eks_deploy_access" {
+  source = "../../modules/eks-deploy-access"
+
+  name_prefix = module.tagging.name_prefix_resolved
+  tags        = module.tagging.tags
+
+  # IAM role is created by bootstrap (bootstrap/app_deploy_roles.tf).
+  role_name                   = var.app_deploy_role_name
+  cluster_name                = module.eks.cluster_name
+  cluster_authentication_mode = module.eks.authentication_mode
+  kubernetes_groups           = var.app_kubernetes_groups
+}
