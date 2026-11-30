@@ -195,3 +195,19 @@ variable "ecr_max_image_count" {
   type        = number
   default     = 20
 }
+
+# ---------------------------------------------------------------------------
+# Application repo deploy access (GitHub Actions OIDC role lives in bootstrap)
+# ---------------------------------------------------------------------------
+
+variable "app_deploy_role_name" {
+  description = "Name of the app repo's GitHub deploy IAM role created by bootstrap. Must already exist."
+  type        = string
+  default     = "app-prod-github-deploy-role"
+}
+
+variable "app_kubernetes_groups" {
+  description = "Kubernetes groups the deploy role is mapped to via its EKS access entry."
+  type        = list(string)
+  default     = ["shopverse-deployers"]
+}

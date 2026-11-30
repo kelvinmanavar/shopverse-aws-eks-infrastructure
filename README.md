@@ -90,3 +90,46 @@ terraform -chdir=environments/dev  validate
 
 Notw: **Authentication to AWS is keyless via GitHub OIDC — there are no long-lived AWS
 access keys anywhere in this repository.**
+
+## App repo deploys (GitHub Actions OIDC → ECR + EKS)
+
+The application repo (<https://github.com/kelvinmanavar/shopverse-application>)
+deploys with no long-lived AWS keys. The setup is split in two:
+
+- **`bootstrap/app_deploy_roles.tf` (admin, one time):** IAM roles
+  `app-dev-github-deploy-role` and `app-prod-github-deploy-role`. Trust uses the
+  immutable subject `repo:<org>@<owner_id>/<repo>@<repo_id>:environment:<env>`
+  (exact match), the `repository_owner_id` / `repository_id` claims, and the
+  `job_workflow_ref` of the reusable deploy workflow. Permissions are
+  `ecr:GetAuthorizationToken`, push/describe on that environment's ECR repos,
+  and `eks:DescribeCluster` on that environment's cluster. The prod role also
+  gets read-only pull on the dev repos for promotion.
+- **`modules/eks-deploy-access` (each environment):** an EKS access entry
+  (`STANDARD`, group `shopverse-deployers`, **no access policy**) that maps the
+  role into the cluster. Kubernetes permissions come only from the app repo's
+  `k8s/bootstrap/deployer-rbac.yaml`. The apply fails if the cluster's
+  authentication mode is not `API` or `API_AND_CONFIG_MAP`.
+
+**Order:** apply `bootstrap/` first. The environment plans look up the role by
+name and fail with "couldn't find resource" until it exists. See
+[`bootstrap/README.md`](bootstrap/README.md) for the apply command and role ARN
+outputs.
+
+### Manual GitHub steps (app repo)
+
+1. Read the bootstrap outputs `app_dev_deploy_role_arn` and `app_prod_deploy_role_arn`.
+2. In **Settings → Environments → dev**, add variable `AWS_ROLE_ARN` = dev role ARN.
+3. In **Settings → Environments → prod**, add variable `AWS_ROLE_ARN` = prod role ARN.
+4. On both Environments, also set every other variable `deploy-env.yaml` reads
+   (for example the AWS region and cluster name: dev `app-dev-eks`, prod
+   `app-prod-eks`; ECR repos `app-<env>-shopverse-frontend` / `-backend`).
+5. On **prod**, enable **Required reviewers**, and restrict **Deployment
+   branches** to `main`.
+6. Environment names must be exactly `dev` and `prod`. If you rename them,
+   change `app_dev_environment_name` / `app_prod_environment_name` in bootstrap.
+7. Make sure `k8s/bootstrap/deployer-rbac.yaml` has been applied to each
+   cluster (it binds the `shopverse-deployers` group).
+
+Note: the EKS API endpoint is private-only. GitHub-hosted runners cannot reach
+it, so `helm upgrade --install` needs a self-hosted runner inside the VPC (or
+another network path) before the deploy job can succeed.
