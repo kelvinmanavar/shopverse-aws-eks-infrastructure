@@ -96,3 +96,14 @@ variable "db_password" {
   default     = null
   sensitive   = true
 }
+
+variable "master_secret_rotation_days" {
+  description = "Days between automatic rotations of the RDS-managed master secret (RDS default is 7). Only used when manage_master_user_password = true."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.master_secret_rotation_days >= 1 && var.master_secret_rotation_days <= 1000
+    error_message = "master_secret_rotation_days must be between 1 and 1000."
+  }
+}

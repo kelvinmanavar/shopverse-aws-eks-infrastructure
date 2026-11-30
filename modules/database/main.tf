@@ -126,3 +126,16 @@ resource "aws_db_instance" "mysql" {
 
   tags = merge(var.tags, { Name = "${var.name_prefix}-mysql" })
 }
+
+# Rotation schedule for the RDS-managed master secret. RDS creates the secret
+# with a 7-day default; this overrides it. rotation_lambda_arn is deliberately
+# omitted: RDS performs the rotation for managed secrets.
+resource "aws_secretsmanager_secret_rotation" "master" {
+  count = var.manage_master_user_password ? 1 : 0
+
+  secret_id = aws_db_instance.mysql.master_user_secret[0].secret_arn
+
+  rotation_rules {
+    automatically_after_days = var.master_secret_rotation_days
+  }
+}
