@@ -52,3 +52,8 @@ output "lb_controller_role_arn" {
   description = "IRSA role ARN for the AWS Load Balancer Controller service account. Annotate the controller's Helm service account with this ARN. Null when enable_lb_controller is false."
   value       = local.lb_controller_enabled ? aws_iam_role.lb_controller[0].arn : null
 }
+
+output "authentication_mode" {
+  description = "Cluster authentication mode (API, API_AND_CONFIG_MAP or CONFIG_MAP). Consumed by modules/github-deploy-role to verify EKS access entries are usable."
+  value       = aws_eks_cluster.cluster.access_config[0].authentication_mode
+}

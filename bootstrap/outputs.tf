@@ -22,3 +22,13 @@ output "prod_deploy_role_arn" {
   description = "ARN of the prod deployment role. Use as role-to-assume in the prod CD job (default branch only)."
   value       = aws_iam_role.prod_deploy.arn
 }
+
+output "app_dev_deploy_role_arn" {
+  description = "ARN of the app repo's dev deploy role. Set as AWS_ROLE_ARN on the app repo's 'dev' GitHub Environment."
+  value       = aws_iam_role.app_deploy["dev"].arn
+}
+
+output "app_prod_deploy_role_arn" {
+  description = "ARN of the app repo's prod deploy role. Set as AWS_ROLE_ARN on the app repo's 'prod' GitHub Environment."
+  value       = aws_iam_role.app_deploy["prod"].arn
+}
