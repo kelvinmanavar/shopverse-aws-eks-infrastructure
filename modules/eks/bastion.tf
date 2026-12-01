@@ -32,6 +32,32 @@ resource "aws_iam_role_policy_attachment" "bastion_ssm" {
   role       = aws_iam_role.bastion.name
 }
 
+# Lets operators on the bastion call the EKS API for this cluster only
+# (`aws eks update-kubeconfig`, `aws eks describe-cluster`). This is the AWS IAM
+# layer; in-cluster authorization is handled separately by the access entry below.
+data "aws_iam_policy_document" "bastion_eks_describe" {
+  statement {
+    sid       = "DescribeThisCluster"
+    effect    = "Allow"
+    actions   = ["eks:DescribeCluster"]
+    resources = [aws_eks_cluster.cluster.arn]
+  }
+
+  # ListClusters does not support resource-level permissions, so it requires "*".
+  statement {
+    sid       = "ListClusters"
+    effect    = "Allow"
+    actions   = ["eks:ListClusters"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "bastion_eks_describe" {
+  name   = "${var.name_prefix}-bastion-eks-describe"
+  role   = aws_iam_role.bastion.id
+  policy = data.aws_iam_policy_document.bastion_eks_describe.json
+}
+
 resource "aws_iam_instance_profile" "bastion" {
   name = "${var.name_prefix}-bastion-profile"
   role = aws_iam_role.bastion.name
