@@ -6,7 +6,7 @@ Provisions the EKS control plane and everything tightly coupled to it:
   control-plane logging, KMS envelope encryption of secrets, cluster IAM role
   (with `AmazonEKSClusterPolicy` + `AmazonEKSVPCResourceController`).
 - **Managed node group** (`nodes.tf`) — EC2 nodes in the private subnets, node
-  IAM role (worker + CNI + ECR-readonly), and the node security group.
+  IAM role (worker + CNI + ECR-readonly). Nodes use the EKS-managed cluster SG.
 - **IRSA** (`irsa.tf`) — the cluster OIDC provider so service accounts can
   assume IAM roles.
 - **SSM bastion** (`bastion.tf`) — reach the private API via Session Manager;
@@ -40,7 +40,7 @@ implement it. On AWS that controller is the **AWS Load Balancer Controller
 (LBC)** — it replaces nginx-ingress, and it provisions a real **ALB** from a
 `Gateway` resource. Backend Services are **`ClusterIP`**; the ALB sends traffic
 directly to pod IPs (IP target mode), and the LBC manages the backend security
-group ingress at runtime (which is why the node SG needs no static NodePort
+group ingress at runtime (which is why the cluster SG needs no static NodePort
 rule).
 
 LBC Gateway API support is GA since **v3.0.0**, so install a v3.x chart.

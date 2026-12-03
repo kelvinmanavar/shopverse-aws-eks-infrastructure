@@ -13,8 +13,8 @@ variable "private_subnet_ids" {
   type        = list(string)
 }
 
-variable "node_security_group_id" {
-  description = "EKS node security group id (from the eks module). The primary source permitted 3306 ingress to the database."
+variable "cluster_security_group_id" {
+  description = "EKS-managed cluster security group id (from the eks module). Attached to managed nodes and the pods on them, so it is the source that must be allowed 3306 ingress."
   type        = string
 }
 
