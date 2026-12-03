@@ -38,29 +38,6 @@ resource "aws_iam_role_policy_attachment" "node_ecr_readonly" {
 }
 
 # ---------------------------------------------------------------------------
-# Node security group
-# ---------------------------------------------------------------------------
-resource "aws_security_group" "node" {
-  name        = "${var.name_prefix}-eks-node-sg"
-  description = "EKS worker node security group"
-  vpc_id      = var.vpc_id
-
-  egress {
-    description = "Allow all outbound"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = merge(var.tags, {
-    Name = "${var.name_prefix}-eks-node-sg"
-    # Allow the EKS cluster to manage/own this SG for node communication.
-    "kubernetes.io/cluster/${var.name_prefix}-eks" = "owned"
-  })
-}
-
-# ---------------------------------------------------------------------------
 # Managed node group
 # ---------------------------------------------------------------------------
 
