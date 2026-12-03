@@ -1,5 +1,5 @@
 # Amazon RDS for MySQL in the private subnets: DB subnet group, a security
-# group that permits 3306 ONLY from the EKS node SG, KMS storage encryption,
+# group that permits 3306 ONLY from the EKS cluster SG (and the optional bastion SG), KMS storage encryption,
 # automated backups, optional Multi-AZ and deletion protection, and a master
 # password managed in Secrets Manager (or injected via TF_VAR_db_password).
 
@@ -15,7 +15,7 @@ resource "aws_db_subnet_group" "db" {
 }
 
 # ---------------------------------------------------------------------------
-# Security group: MySQL 3306 ingress ONLY from the EKS node security group
+# Security group: MySQL 3306 ingress ONLY from the EKS cluster security group
 # ---------------------------------------------------------------------------
 
 resource "aws_security_group" "db" {
@@ -31,13 +31,15 @@ data "aws_subnet" "first" {
   id = var.private_subnet_ids[0]
 }
 
-resource "aws_vpc_security_group_ingress_rule" "mysql_from_nodes" {
+# Managed nodes (and the pods on them) carry the EKS-managed cluster security
+# group, so this rule is what lets workloads reach the database.
+resource "aws_vpc_security_group_ingress_rule" "mysql_from_cluster" {
   security_group_id            = aws_security_group.db.id
-  description                  = "MySQL from EKS nodes only"
+  description                  = "MySQL from EKS cluster SG (nodes and pods)"
   from_port                    = 3306
   to_port                      = 3306
   ip_protocol                  = "tcp"
-  referenced_security_group_id = var.node_security_group_id
+  referenced_security_group_id = var.cluster_security_group_id
 }
 
 # allow 3306 from the SSM bastion so operators can reach the private DB (ad-hoc access, mysqldump backups).

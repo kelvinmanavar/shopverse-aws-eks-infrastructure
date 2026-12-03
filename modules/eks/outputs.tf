@@ -18,11 +18,6 @@ output "cluster_security_group_id" {
   value       = aws_eks_cluster.cluster.vpc_config[0].cluster_security_group_id
 }
 
-output "node_security_group_id" {
-  description = "Worker node security group id — consumed by modules/database for its 3306 ingress rule."
-  value       = aws_security_group.node.id
-}
-
 output "node_role_name" {
   description = "Node IAM role name — consumed by modules/ecr to grant image-pull access."
   value       = aws_iam_role.node.name

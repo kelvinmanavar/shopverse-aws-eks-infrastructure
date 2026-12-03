@@ -26,7 +26,7 @@ Repository: <https://github.com/kelvinmanavar/shopverse-aws-eks-infrastructure>
   (dev `t3.small`, prod `t3.medium`), IRSA, KMS secret encryption, and an
   SSM-managed bastion (no public SSH) for reaching the private API.
 - **RDS for MySQL** `8.4.11` — private subnets, KMS-encrypted, 3306 ingress only
-  from the EKS node security group; dev `db.t3.micro` single-AZ (Free Tier),
+  from the EKS cluster security group; dev `db.t3.micro` single-AZ (Free Tier),
   prod `db.t3.medium` Multi-AZ with deletion protection.
 - **ECR** — one repository per service (`shopverse-frontend`,
   `shopverse-backend`), scan-on-push, lifecycle policy, KMS at rest (default:
