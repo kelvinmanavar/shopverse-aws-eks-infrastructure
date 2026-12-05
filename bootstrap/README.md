@@ -39,7 +39,7 @@ apply command below does not change.
 | Variable | Default |
 | -------- | ------- |
 | `app_github_repo` | `shopverse-application` |
-| `app_github_repository_id` | `1460956961` (`gh api repos/kelvinmanavar/shopverse-application --jq .id`) |
+| `app_github_repository_id` |  (`gh api repos/kelvinmanavar/shopverse-application --jq .id`) |
 | `app_dev_environment_name` / `app_prod_environment_name` | `dev` / `prod` (GitHub Environment names) |
 | `app_job_workflow_ref` | `kelvinmanavar/shopverse-application/.github/workflows/deploy-env.yaml@refs/heads/main` (`null` disables the pin) |
 | `app_dev_cluster_name` / `app_prod_cluster_name` | `app-dev-eks` / `app-prod-eks` |
