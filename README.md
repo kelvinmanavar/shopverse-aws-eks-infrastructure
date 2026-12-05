@@ -23,11 +23,11 @@ Repository: <https://github.com/kelvinmanavar/shopverse-aws-eks-infrastructure>
 - **VPC** across 2 AZs — 2 public + 2 private subnets, NAT (single in dev, one
   per AZ in prod), and VPC flow logs to CloudWatch.
 - **EKS** — Kubernetes `1.35`, private-only API endpoint, managed node group
-  (dev `t3.small`, prod `t3.medium`), IRSA, KMS secret encryption, and an
+  (`t3.small`, 1–2 nodes in both dev and prod), IRSA, KMS secret encryption, and an
   SSM-managed bastion (no public SSH) for reaching the private API.
 - **RDS for MySQL** `8.4.11` — private subnets, KMS-encrypted, 3306 ingress only
   from the EKS cluster security group; dev `db.t3.micro` single-AZ (Free Tier),
-  prod `db.t3.medium` Multi-AZ with deletion protection.
+  prod `db.t3.micro` Multi-AZ (deletion protection off, 1-day backups).
 - **ECR** — one repository per service (`shopverse-frontend`,
   `shopverse-backend`), scan-on-push, lifecycle policy, KMS at rest (default:
   AWS-managed `aws/ecr` key).
