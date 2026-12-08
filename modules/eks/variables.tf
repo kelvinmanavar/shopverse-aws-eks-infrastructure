@@ -104,5 +104,5 @@ variable "lb_controller_service_account" {
 variable "bastion_instance_type" {
   description = "Instance type for the SSM-managed bastion host."
   type        = string
-  default     = "t3.micro"
+  default     = "m7i-flex.large"
 }
